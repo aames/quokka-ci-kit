@@ -3,6 +3,7 @@
 [![License](https://img.shields.io/github/license/aames/quokka-ci-kit)](https://github.com/aames/quokka-ci-kit/blob/main/LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-online-brightgreen)](https://github.com/aames/quokka-ci-kit/blob/main/QUICKSTART.md)
 [![CI](https://github.com/aames/quokka-ci-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/aames/quokka-ci-kit/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/{owner}/{repo}/badge)](https://scorecard.dev/viewer/?uri=github.com/{owner}/{repo})
 
 Stop paying CI to re-run tests you have already run. quokka-ci-kit is a small set of scripts you vendor into a GitHub Actions repository. It skips a test job when the exact files that job depends on have already passed, either in CI or on your own machine, where a signed record of the run is pushed alongside your branch.
 
