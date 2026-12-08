@@ -1,0 +1,23 @@
+# Keeps the actions this repository's own workflows use up to date.
+#
+# Once a month Dependabot opens one pull request that moves every action in
+# .github/workflows/ to its newest release, pinned by commit hash. A release
+# has to be a week old before it is proposed, so a bad one has time to be
+# noticed and withdrawn first.
+#
+# Only GitHub Actions are covered, and only this repository's workflows.
+# Nothing under kit/ is touched, so one of these pull requests never changes
+# what an adopter vendors and never calls for a release.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"
