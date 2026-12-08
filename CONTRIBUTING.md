@@ -108,7 +108,7 @@ The quokkas stay.
 
    ```sh
    git archive --format=tar.gz -o quokka-ci-kit-v1.2.3-kit.tar.gz v1.2.3 kit
-   ssh-keygen -Y sign -f ~/.ssh/id_ed25519 -n file quokka-ci-kit-v1.2.3-kit.tar.gz
+   ssh-keygen -Y sign -f ~/.ssh/id_ecdsa -n file quokka-ci-kit-v1.2.3-kit.tar.gz
    gh release create v1.2.3 --verify-tag --title "quokka-ci-kit v1.2.3" --notes-file notes.md \
      quokka-ci-kit-v1.2.3-kit.tar.gz quokka-ci-kit-v1.2.3-kit.tar.gz.sig
    ```
@@ -120,6 +120,24 @@ The quokkas stay.
    The archive is for reading or mirroring a release without cloning the repository. Adopters still take a release with `kit-update`, which checks the tag itself.
 
 A release candidate (`v1.0.0-rc.1`) is cut the same way through step 3, and gets no GitHub Release. The final release is tagged on the same `kit/` tree as the last candidate, once an adopter has run that candidate successfully, so nobody has to re-test twice for one release.
+
+## Changing the release signer
+
+An adopter's `kit-update` accepts a release only when its tag is signed by a key that their own `main` lists in `ci/KIT-SIGNERS`. So a new key can't simply start signing: every adopter would refuse the next release, and the only way to learn the new key would be to trust a web page. The change takes two releases instead, and in between the old key vouches for the new one.
+
+1. **Add the new key to the release signer's GitHub account** as a signing key, so that the commits and tags it signs show as verified.
+
+2. **Cut a release, signed by the old key, that publishes the new one.** Its pull request adds the new key's line and fingerprint to [README.md](README.md), under "Releases and the release signer", beside the old ones, and says there which key signs which releases. Its `CHANGELOG.md` entry gives the new line and tells adopters to add it to `ci/KIT-SIGNERS` in a pull request of their own. Sign the tag with the old key. The tagged commit then contains the new line, so an adopter who has checked the tag with the key they already trust can read the new line from that commit. If nothing under `kit/` needs to change, leave it alone: the release then changes no keys, and nobody has to vendor it.
+
+3. **Wait until adopters have had time to add the line.** A release signed by the new key is refused by every adopter who hasn't, with `is not signed by a key that ci/KIT-SIGNERS lists`.
+
+4. **Cut the next release with the new key.** Set `user.signingkey` to the new key before you make the tag, and sign the Release's archive with it too. The pull request removes the old line and fingerprint from README.md, and its entry tells adopters to delete the old line from `ci/KIT-SIGNERS`, again in a pull request of its own. An adopter who keeps the old line can still take the release, but goes on trusting a key that no longer signs anything.
+
+5. **Retire the old key** once that release is out. Earlier tags keep their signatures and still verify against the old line, for anyone who wants to check one.
+
+Between steps 2 and 4, README.md shows two lines, and a new adopter puts both in `ci/KIT-SIGNERS`. Run step 3 of "How a release is cut" for both releases from a clone whose `ci/KIT-SIGNERS` holds both lines.
+
+**If the old key is lost, or someone else may hold it,** it can't vouch for anything. Publish a security advisory on the repository, replace the line in README.md, and ask adopters to confirm the new fingerprint through a second channel before they change `ci/KIT-SIGNERS`, as they would the first time they vendor.
 
 ## Versioning
 

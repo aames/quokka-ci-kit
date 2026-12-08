@@ -2,6 +2,41 @@
 
 One entry per release, newest first. Each entry gives the tag, the date, whether it changes keys (every release does: `ci/kit` is in the key of every job that runs through the test script, so a kit change re-tests each of those jobs once; see [kit/README.md](kit/README.md) §5.4), the hash of the `kit/` tree the tag contains (`git rev-parse <tag>^{commit}:kit`), and what adopters need to do, in one list. Versions follow [kit/README.md](kit/README.md) §5.1: MAJOR means adopters have to act; MINOR adds an optional directive, kind or scanner; PATCH is a fix that changes no interface. A bump of the base image's digest is a PATCH release with a line here saying so. A release is a signed, annotated tag whose message's first line is `quokka-ci-kit <tag>`, which is the form `kit-update` accepts. An entry headed `(unreleased)` is not a release yet, and nothing can be vendored from it. The release pull request replaces that word with the date and writes the `kit/` tree hash into the entry, and the tag points at that pull request's merge commit, so the entry in the tagged commit carries the hash ([CONTRIBUTING.md](CONTRIBUTING.md), "How a release is cut").
 
+## v1.2.2 (2026-12-08)
+
+- PATCH: the release signer's key is changing, and this release publishes the
+  new one. The tag is signed by the key that has signed every release so far
+  (Ed25519, `SHA256:Vwu8G5Eeo+oc6eRSJtjpGFVVMmUfMNrYpVMR0CfDjX8`). Every later
+  release will be signed by a new ECDSA P-384 key,
+  `SHA256:mqF7eHwGlL8Q6rrq0hbYHy3OffRuN11nwEeJN7264Dg`. Nothing under `kit/`
+  changes: the tree is `v1.2.1`'s.
+- The new key's line for `ci/KIT-SIGNERS`:
+  `aames namespaces="git" ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBGd/hirTvO/M5CsK4VWl3V4G8jL2px8eVQiAjhbUjTnEx5gev8sVbH7bj9ardmCgDmqLCoMgWHf9yK1c4SquJpPyq7LOcNL8R08Tkp5nwtpWDr0pJ32fsUAC1XJm/TmkBA==`
+- Outside `kit/`: README gives both signer lines and says which key signs
+  which releases; SECURITY gains "Signature algorithms" (what a forged
+  signature would gain, the key types the kit knows, why we now suggest ECDSA
+  P-384 for a new key, how to move a key in your own signers file, and where
+  post-quantum signatures stand); CONTRIBUTING gains "Changing the release
+  signer"; QUICKSTART's commands use an ECDSA P-384 key at `~/.ssh/id_ecdsa`,
+  and it and the agent guide expect two signer lines.
+- Changes keys: no (the same tree as `v1.2.1`).
+- The `kit/` tree this tag contains: `abf83004701c4b733e8e2da669eadb88a318efb9`
+- What adopters do: add the new line to `ci/KIT-SIGNERS` before the next
+  release. (1) In your repository, on `main`, run
+  `bash ci/kit/bin/kit-update --verify-only v1.2.2`. It exits 0 and prints
+  five lines when the key your `main` already lists signed this tag. (2) Read
+  the new line from the tagged commit: open README.md on GitHub at the tag
+  `v1.2.2`, or run `git show v1.2.2:README.md` in a clone of the kit. It is
+  the line above. (3) On a new branch, append it to `ci/KIT-SIGNERS` and check
+  that `cut -d' ' -f3- ci/KIT-SIGNERS | ssh-keygen -lf -` prints the two
+  fingerprints above. (4) Merge that as a pull request that changes nothing
+  else. Keep the old line for now: the first release signed by the new key
+  will say when to delete it. Vendoring `v1.2.2` itself is optional, and
+  changes only `ci/KIT-VERSION`.
+- Your own signers file is a separate matter and nothing forces a change
+  there. An Ed25519 key you already list goes on working. SECURITY.md says why
+  we suggest ECDSA P-384 for a new key, and how to move.
+
 ## v1.2.1 (2026-11-10)
 
 - PATCH: the documents rewritten in plain English (pull request #11). Inside

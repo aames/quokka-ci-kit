@@ -643,7 +643,7 @@ The pin tool list and the count field list per job are defined once in the key s
 One committed file in OpenSSH allowed-signers format, one line per key:
 
 ```
-<principal> namespaces="git" ssh-ed25519 AAAA...
+<principal> namespaces="git" ecdsa-sha2-nistp384 AAAA...
 ```
 
 - The principal is the signer's git `user.email`, so the same file serves as `gpg.ssh.allowedSignersFile`, and `git log --show-signature` reads Good for their commits too.
@@ -655,7 +655,7 @@ One committed file in OpenSSH allowed-signers format, one line per key:
 - Put it in a directory that no other check holds to a different shape. A directory of committed public keys looks like its natural home, but if a check there admits only one kind of key, the signers file breaks that check.
 - A pull request from a fork gains nothing from the local side: its author holds no listed key and cannot push under `refs/ci/` to your repository. GitHub gives a fork's run a read-only token, so its record steps are refused and, by the 403 rule, warn and pass (§5.2); every push of it runs on CI each job no earlier record covers.
 
-**In the kit:** the file is the manifest's `signers` path (the manifest check requires a `local` job's key to cover it); the key types the one-line check knows are `ssh-ed25519`, `ssh-rsa`, `ssh-dss`, `ecdsa-sha2-nistp256`, `ecdsa-sha2-nistp384`, `ecdsa-sha2-nistp521`, `sk-ssh-ed25519@openssh.com` and `sk-ecdsa-sha2-nistp256@openssh.com`. The kit's own releases are verified against a **separate** file, `ci/KIT-SIGNERS`, in the same format: the right to release the trust code and the right to vouch for one tree are different powers, and one file would grant both.
+**In the kit:** the file is the manifest's `signers` path (the manifest check requires a `local` job's key to cover it); the key types the one-line check knows are `ssh-ed25519`, `ssh-rsa`, `ssh-dss`, `ecdsa-sha2-nistp256`, `ecdsa-sha2-nistp384`, `ecdsa-sha2-nistp521`, `sk-ssh-ed25519@openssh.com` and `sk-ecdsa-sha2-nistp256@openssh.com` ([SECURITY.md](SECURITY.md#signature-algorithms) says which we suggest, and why). The kit's own releases are verified against a **separate** file, `ci/KIT-SIGNERS`, in the same format: the right to release the trust code and the right to vouch for one tree are different powers, and one file would grant both.
 
 **Starting with nobody listed.** The manifest check requires the signers file to exist at the commit as a file ([`kit/README.md`](kit/README.md) §3.7 rule 11), and an empty file, or one holding only a comment line, is a file. While `main`'s copy names no key, the local side refuses every record with `is signed by a key that is not in main's allowed signers`; while `main` carries no copy at all (before the first pull request merges) it refuses with `cannot be checked, because main carries no <signers path>`. Both trust nobody, which is what the first pull request needs (§9).
 

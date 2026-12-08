@@ -56,12 +56,12 @@ Clone the kit outside this repository, for example `git clone https://github.com
 
 1. Find the release: the newest entry in the kit's `CHANGELOG.md` that is not headed `(unreleased)`, and confirm the tag exists with `git ls-remote --tags https://github.com/aames/quokka-ci-kit.git`. `kit-init` is available from `v1.1.0`; with an older release, step 3 is by hand. Tell the person which tag you chose.
 2. Check out main with a clean working tree (`git status` shows nothing). If it is not clean, stop and ask.
-3. Write `ci/KIT-SIGNERS` holding exactly the release signer's line from README.md's section "Releases and the release signer".
+3. Write `ci/KIT-SIGNERS` holding exactly the release signer's lines from README.md's section "Releases and the release signer". There is one line for each key, and two keys while the signer's key is changing.
 4. Run `bash <clone>/kit/bin/kit-update <tag>`.
-5. Show the person the fingerprint it printed beside the one published in that README section, and ask them to confirm the two are equal. Ask them to check it against the README on GitHub at the release's tag, not only your copy. If they differ, or no fingerprint line was printed, stop.
+5. Show the person each fingerprint it printed beside the ones published in that README section, and ask them to confirm that they are equal. Ask them to check each one against the README on GitHub at the release's tag, not only your copy. If any differs, or a line of the file got no fingerprint line, stop.
 6. Create the landing branch: `git switch -c <branch name>`. Everything from here is committed on it.
 
-*Done when* `ci/kit/` and `ci/KIT-VERSION` exist, the person has confirmed the fingerprint in their own words, and you are on the landing branch.
+*Done when* `ci/kit/` and `ci/KIT-VERSION` exist, the person has confirmed each fingerprint in their own words, and you are on the landing branch.
 
 ### Step 3. Write the files with `kit-init`
 
