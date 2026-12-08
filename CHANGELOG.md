@@ -2,6 +2,42 @@
 
 One entry per release, newest first. Each entry gives the tag, the date, whether it changes keys (every release does: `ci/kit` is in the key of every job that runs through the test script, so a kit change re-tests each of those jobs once; see [kit/README.md](kit/README.md) §5.4), the hash of the `kit/` tree the tag contains (`git rev-parse <tag>^{commit}:kit`), and what adopters need to do, in one list. Versions follow [kit/README.md](kit/README.md) §5.1: MAJOR means adopters have to act; MINOR adds an optional directive, kind or scanner; PATCH is a fix that changes no interface. A bump of the base image's digest is a PATCH release with a line here saying so. A release is a signed, annotated tag whose message's first line is `quokka-ci-kit <tag>`, which is the form `kit-update` accepts. An entry headed `(unreleased)` is not a release yet, and nothing can be vendored from it. The release pull request replaces that word with the date and writes the `kit/` tree hash into the entry, and the tag points at that pull request's merge commit, so the entry in the tagged commit carries the hash ([CONTRIBUTING.md](CONTRIBUTING.md), "How a release is cut").
 
+## v1.2.3 (2026-12-08)
+
+- PATCH: the first release signed by the release signer's new key (ECDSA
+  P-384, `SHA256:mqF7eHwGlL8Q6rrq0hbYHy3OffRuN11nwEeJN7264Dg`), which `v1.2.2`
+  published. The old key (Ed25519,
+  `SHA256:Vwu8G5Eeo+oc6eRSJtjpGFVVMmUfMNrYpVMR0CfDjX8`) signed every release up to
+  `v1.2.2` and signs nothing from this one on.
+- Inside `kit/`: the two Go module fixtures under `kit/tests/fixture/init/`
+  move `golang.org/x/text` from 0.29.0 to 0.44.0, past two advisories
+  (GO-2026-5970 and GO-2026-6629), and `golang.org/x/sync` from 0.17.0 to
+  0.25.0, which the new `x/text` requires. They are test fixtures: nothing in
+  your project builds or runs them, but a dependency scanner reads them under
+  `ci/kit/`. No command, directive, sentence a program prints or decision
+  changes.
+- Outside `kit/`: README gives one signer line again, the new key's, and says
+  when the key changed; QUICKSTART and the agent guide expect one line and one
+  fingerprint; SECURITY says the release signer has moved.
+- Changes keys: yes (every key that includes `ci/kit`).
+- The `kit/` tree this tag contains: `8d9398229ef03801e816bde071d54cf72a071b7f`
+- What adopters do, in this order. (1) Check that `ci/KIT-SIGNERS` on your
+  `main` holds the new key's line: `cut -d' ' -f3- ci/KIT-SIGNERS |
+  ssh-keygen -lf -` prints the new fingerprint above on one of its lines. If
+  it doesn't, add the line first, by the steps in the `v1.2.2` entry below.
+  Without it, `kit-update` stops with `v1.2.3 is not signed by a key that
+  ci/KIT-SIGNERS lists, so nothing was changed.` (2) Re-vendor with
+  `kit-update v1.2.3`; nothing else. (3) Delete the old key's line from
+  `ci/KIT-SIGNERS`, in a pull request that changes nothing else. The line to
+  delete:
+  `aames namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGwn9FcjoALREhc3qxj9RcXrXtyInEMvEWu7lov/3wsC`
+  Afterwards the same `cut` command prints one fingerprint, the new one. From
+  then on `kit-update` refuses every tag from before `v1.2.3`, which is the
+  point: a key that no longer signs our releases should not be able to vouch
+  for one in your repository.
+- If you leave the old line in place, nothing breaks. You go on trusting a
+  key that signs nothing.
+
 ## v1.2.2 (2026-12-08)
 
 - PATCH: the release signer's key is changing, and this release publishes the

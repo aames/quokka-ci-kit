@@ -170,25 +170,25 @@ Your workstation pays instead: a cold build of the job image (several minutes, o
 
 ## Releases and the release signer
 
-The current release is `v1.2.2`. A release is a signed, annotated tag on this repository's protected `main` branch. The first line of the tag message is `quokka-ci-kit <tag>` ([CONTRIBUTING.md](CONTRIBUTING.md) explains how a release is cut), and the release's [CHANGELOG.md](CHANGELOG.md) entry gives the hash of the `kit/` tree it contains.
+The current release is `v1.2.3`. A release is a signed, annotated tag on this repository's protected `main` branch. The first line of the tag message is `quokka-ci-kit <tag>` ([CONTRIBUTING.md](CONTRIBUTING.md) explains how a release is cut), and the release's [CHANGELOG.md](CHANGELOG.md) entry gives the hash of the `kit/` tree it contains.
 
-**The release signer's key is changing**, from an Ed25519 key to an ECDSA P-384 key. [SECURITY.md](SECURITY.md#signature-algorithms) gives the reason. Every release up to and including `v1.2.2` is signed by the first key below, and every later release will be signed by the second. Until this page withdraws the first, put both lines in your `ci/KIT-SIGNERS` file. They are in OpenSSH allowed-signers format:
+This is the release signer's line for your `ci/KIT-SIGNERS` file, in OpenSSH allowed-signers format:
 
 ```text
-aames namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGwn9FcjoALREhc3qxj9RcXrXtyInEMvEWu7lov/3wsC
 aames namespaces="git" ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBGd/hirTvO/M5CsK4VWl3V4G8jL2px8eVQiAjhbUjTnEx5gev8sVbH7bj9ardmCgDmqLCoMgWHf9yK1c4SquJpPyq7LOcNL8R08Tkp5nwtpWDr0pJ32fsUAC1XJm/TmkBA==
 ```
 
-And their fingerprints, as `ssh-keygen -lf` prints them:
+And its fingerprint, as `ssh-keygen -lf` prints it:
 
 ```text
-256 SHA256:Vwu8G5Eeo+oc6eRSJtjpGFVVMmUfMNrYpVMR0CfDjX8 no comment (ED25519)
 384 SHA256:mqF7eHwGlL8Q6rrq0hbYHy3OffRuN11nwEeJN7264Dg no comment (ECDSA)
 ```
 
-**If you vendored the kit before `v1.2.2`,** your file holds the first line only. Add the second before you take a later release, in a pull request that changes nothing else: `kit-update` refuses a release signed by a key your `main` doesn't list, and refuses to run while your working copy's `ci/KIT-SIGNERS` differs from `main`'s. You don't have to take the new line on this page's word. The tag `v1.2.2` is signed by the first key, and the commit it names contains this section, so the key you already trust vouches for the new one. The `v1.2.2` entry in [CHANGELOG.md](CHANGELOG.md) gives the steps.
+**The release signer's key changed at `v1.2.3`**, from an Ed25519 key to this ECDSA P-384 key. [SECURITY.md](SECURITY.md#signature-algorithms) gives the reason. Every release up to and including `v1.2.2` was signed by the old key, whose fingerprint is `SHA256:Vwu8G5Eeo+oc6eRSJtjpGFVVMmUfMNrYpVMR0CfDjX8`. It signs nothing from `v1.2.3` on, so a later tag that carries its signature is not one of our releases.
 
-The first time you vendor the kit, `kit-update` prints the fingerprint of each line in your `ci/KIT-SIGNERS`. Compare each with the ones above, as GitHub shows them on this page at the release's tag. If you would like to confirm them through a channel other than the clone itself, ask in this repository's issues. If any differs, don't vendor. The example repository vendors this release, and its `ci/KIT-SIGNERS` carries both lines.
+**If you vendored the kit before `v1.2.3`,** your `ci/KIT-SIGNERS` holds the old key's line. The `v1.2.3` entry in [CHANGELOG.md](CHANGELOG.md) gives three steps, in order: add the line above if your file doesn't hold it yet, take this release, then delete the old line. Each change to `ci/KIT-SIGNERS` is a pull request that changes nothing else, because `kit-update` refuses a release signed by a key your `main` doesn't list, and refuses to run while your working copy's `ci/KIT-SIGNERS` differs from `main`'s. You don't have to take the new line on this page's word. The tag `v1.2.2` is signed by the old key, and the commit it names contains the new line, so the key you already trusted vouched for this one.
+
+The first time you vendor the kit, `kit-update` prints the fingerprint of each line in your `ci/KIT-SIGNERS`. Compare it with the one above, as GitHub shows it on this page at the release's tag. If you would like to confirm it through a channel other than the clone itself, ask in this repository's issues. If the two differ, don't vendor. The example repository vendors this release, and its `ci/KIT-SIGNERS` carries this line.
 
 ## Layout of this repository
 
