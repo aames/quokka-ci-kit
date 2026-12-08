@@ -104,7 +104,22 @@ The quokkas stay.
 
    It prints the five `KIT-VERSION` lines. The `tree` line must equal the one in the CHANGELOG entry, which is `git rev-parse v1.2.3^{commit}:kit`.
 
-A release candidate (`v1.0.0-rc.1`) is cut the same way. The final release is tagged on the same `kit/` tree as the last candidate, once an adopter has run that candidate successfully, so nobody has to re-test twice for one release.
+4. **Publish it as a GitHub Release**, once step 3 has passed. A tag on its own tells nobody. People who watch the repository are notified of Releases, and the repository's front page shows the latest one. Attach an archive of `kit/` taken from the tag, with a signature made by the release signer's key, and use the release's `CHANGELOG.md` entry as the notes:
+
+   ```sh
+   git archive --format=tar.gz -o quokka-ci-kit-v1.2.3-kit.tar.gz v1.2.3 kit
+   ssh-keygen -Y sign -f ~/.ssh/id_ed25519 -n file quokka-ci-kit-v1.2.3-kit.tar.gz
+   gh release create v1.2.3 --verify-tag --title "quokka-ci-kit v1.2.3" --notes-file notes.md \
+     quokka-ci-kit-v1.2.3-kit.tar.gz quokka-ci-kit-v1.2.3-kit.tar.gz.sig
+   ```
+
+   Give `ssh-keygen` the path of the release signer's private key, or of its public half if the key is in your SSH agent. `--verify-tag` makes `gh` stop when the tag isn't on GitHub yet, so this step can't create a tag by accident. `notes.md` holds the CHANGELOG entry, then the commands a reader needs to check the archive. Copy that part from the previous Release and change the version, the tree hash and the archive's SHA-256.
+
+   The signature is made in the `file` namespace, because it signs a file and not a git object. The signer line in [README.md](README.md) is limited to git objects (`namespaces="git"`), so it refuses this signature on purpose. The notes give the same key on a line with `namespaces="file"`.
+
+   The archive is for reading or mirroring a release without cloning the repository. Adopters still take a release with `kit-update`, which checks the tag itself.
+
+A release candidate (`v1.0.0-rc.1`) is cut the same way through step 3, and gets no GitHub Release. The final release is tagged on the same `kit/` tree as the last candidate, once an adopter has run that candidate successfully, so nobody has to re-test twice for one release.
 
 ## Versioning
 
