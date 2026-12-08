@@ -20,14 +20,14 @@ git config commit.gpgsign true
 
 ### B. Vendor the kit (3 minutes)
 
-On `main`, with a clean working tree, put the release signer's lines from [README.md](README.md#releases-and-the-release-signer) (two, while the signer's key is changing) into `ci/KIT-SIGNERS` (create the `ci` directory if it doesn't exist), then:
+On `main`, with a clean working tree, put the release signer's line from [README.md](README.md#releases-and-the-release-signer) into `ci/KIT-SIGNERS` (create the `ci` directory if it doesn't exist), then:
 
 ```sh
-bash ../quokka-ci-kit/kit/bin/kit-update v1.2.2
+bash ../quokka-ci-kit/kit/bin/kit-update v1.2.3
 git switch -c adopt-kit
 ```
 
-*Done when* `kit-update` has printed the fingerprints `SHA256:Vwu8G5Eeo+oc6eRSJtjpGFVVMmUfMNrYpVMR0CfDjX8` and `SHA256:mqF7eHwGlL8Q6rrq0hbYHy3OffRuN11nwEeJN7264Dg`, one for each line, and `ls ci/kit/bin/kit-init` lists the file. If either differs, stop.
+*Done when* `kit-update` has printed the fingerprint `SHA256:mqF7eHwGlL8Q6rrq0hbYHy3OffRuN11nwEeJN7264Dg` for that line and `ls ci/kit/bin/kit-init` lists the file. If the fingerprint differs, stop.
 
 ### C. Write the files (1 minute)
 
@@ -85,14 +85,14 @@ The template copies the files on `main` and nothing else: no records, no tags. G
 
 ## 2. Check that the vendored kit is the real release (2 minutes)
 
-`ci/kit/` came with the template. Confirm that it is release `v1.2.2`, signed by a key published in [README.md](README.md#releases-and-the-release-signer):
+`ci/kit/` came with the template. Confirm that it is release `v1.2.3`, signed by the key published in [README.md](README.md#releases-and-the-release-signer):
 
 ```sh
 cut -d' ' -f3- ci/KIT-SIGNERS | ssh-keygen -lf -
-diff <(bash ci/kit/bin/kit-update --verify-only v1.2.2 | head -n 4) <(head -n 4 ci/KIT-VERSION)
+diff <(bash ci/kit/bin/kit-update --verify-only v1.2.3 | head -n 4) <(head -n 4 ci/KIT-VERSION)
 ```
 
-*Done when* the two fingerprints read `SHA256:Vwu8G5Eeo+oc6eRSJtjpGFVVMmUfMNrYpVMR0CfDjX8` and `SHA256:mqF7eHwGlL8Q6rrq0hbYHy3OffRuN11nwEeJN7264Dg`, and `diff` prints nothing. If a fingerprint differs, or `diff` prints anything, stop. Leave `ci/KIT-SIGNERS` exactly as it is: it says who may sign a kit release, not who may vouch for your tests.
+*Done when* the fingerprint reads `SHA256:mqF7eHwGlL8Q6rrq0hbYHy3OffRuN11nwEeJN7264Dg` and `diff` prints nothing. If either differs, stop. Leave `ci/KIT-SIGNERS` exactly as it is: it says who may sign a kit release, not who may vouch for your tests.
 
 ## 3. Sign your commits, and name yourself as the signer (3 minutes)
 
