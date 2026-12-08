@@ -19,6 +19,35 @@ The kit decides whether a CI job may be skipped because the exact files it depen
 
 The design, every control and the reason for it, is in [DESIGN.md](DESIGN.md) §3. The paragraph to copy into your own documentation is §3.4.
 
+## Signature algorithms
+
+The kit does no cryptography of its own. A local record and a release tag are each signed with an SSH key by `ssh-keygen`, through git, and checked by `ssh-keygen` against the lines of an allowed-signers file. The algorithm is whichever one the listed key uses. You choose it for the keys in your signers file, and we choose it for the release signer.
+
+**What a forged signature would gain.** Someone who could forge the signature of a key in your signers file, and who can push to your repository, could write a local record for files that never passed, and so skip a test job. Someone who could forge the release signer's signature could make a tag that `kit-update` accepts, but only if they could also put that tag, with its commit on `main`, into the kit's repository, or persuade you to run `kit-update` against some other address. The other controls don't depend on the signature: the weekly run still re-tests the tip of `main` on CI and ignores every local record, and on a protected `main` a change still arrives only through a reviewed pull request. A signature keeps nothing secret, so there is nothing for anyone to collect today and break later. What matters is whether a key's algorithm can be forged on the day its signature is checked.
+
+**Which key types the kit knows.** Ed25519, RSA, and ECDSA on the curves P-256, P-384 and P-521, plus the hardware-backed `sk-` forms of Ed25519 and P-256. [DESIGN.md](DESIGN.md) §6.6 gives the exact names. Don't list a key of any other type: the check that refuses a key listed twice would not see it, and `kit-update` would print no fingerprint for it the first time you vendor.
+
+**What we suggest, as of December 2026: ECDSA P-384 for a new key.**
+
+```sh
+ssh-keygen -t ecdsa -b 384
+```
+
+On 2 December 2026 the United States government [said](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) that AI companies had "disclosed discoveries that impact the security of some cryptography currently in use", and that these "do not present an immediate and widespread threat". The statement names no algorithm. The NSA's advisory of the same week, which we have read only in other people's summaries, is reported to list EdDSA (the family Ed25519 belongs to) and elliptic curves other than P-384 and P-521 among the algorithms to find and replace. On 5 December OpenSSH's developers [made ECDSA P-384 the key type `ssh-keygen` creates by default](https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8), where it had been Ed25519. That change is not in an OpenSSH release yet.
+
+Nobody has published an attack on Ed25519, and an Ed25519 key you already list goes on working. We treat it as a key type to move away from in good time, not as one that is broken. P-384 is the alternative that works today on every machine the kit runs on, so the commands in these documents now make a P-384 key, and the release signer is moving to one ([README.md](README.md#releases-and-the-release-signer)).
+
+**Moving a key in your own signers file** takes two pull requests, because the plan reads the file from `main`:
+
+1. Make the new key and add it to your GitHub account as a signing key, so that commits it signs show as verified.
+2. Add the new key's line to your signers file, in a pull request of its own, while you still sign with the old key. One person may have two lines, as long as each line holds a different key.
+3. Once that has merged, point `user.signingkey` at the new key.
+4. Remove the old line in a second pull request. From then on, a record the old key signed is refused, and the job it covered runs once more.
+
+Each of the two pull requests changes the signers file, so each re-runs the jobs whose key covers that file. `make check` does that on your workstation as usual.
+
+**Post-quantum signatures.** None of the key types above resists a large quantum computer, and P-384 is no exception. OpenSSH 10.6 [enabled](https://www.openssh.org/releasenotes.html) a hybrid key type, `ssh-mldsa44-ed25519`, which pairs the post-quantum ML-DSA-44 signature with Ed25519 so that a forger has to break both. The kit can't use it yet, for three reasons. Every machine that signs or checks would need OpenSSH 10.6 or later, and the OpenSSH that macOS ships is older. GitHub doesn't yet list it among the key types an account accepts, so a commit signed with one would not show as verified, and a `main` that requires signed commits would refuse it. And the kit's own checks don't know the type, as the paragraph on key types says. We intend to add hybrid keys once the first two have changed, and to move the release signer again then.
+
 ## Review history
 
 The kit was reviewed for security before its first release candidate. The review made fourteen findings (one high, two medium, eleven low). Each was either fixed, with a test case that fails without the fix, or accepted and written down as a limit. The fixes are the controls DESIGN.md and [kit/README.md](kit/README.md) now describe, among them the release check in `kit-update`, the shapes a path or option may take in the manifest, the reserved names for jobs, tools, counts and environment variables, the pinned actions and bounded permissions the workflow check requires, and the hardened job containers.

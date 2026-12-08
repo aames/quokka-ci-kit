@@ -12,22 +12,22 @@ For a repository you already have, with its tools pinned where each tool reads i
 git clone https://github.com/aames/quokka-ci-kit.git ../quokka-ci-kit
 bash ../quokka-ci-kit/kit/bin/check-prereqs
 git config gpg.format ssh
-git config user.signingkey ~/.ssh/id_ed25519.pub
+git config user.signingkey ~/.ssh/id_ecdsa.pub
 git config commit.gpgsign true
 ```
 
-*Done when* `check-prereqs` exits 0. The last three lines set git up to sign your commits with your SSH key, which is also the key that will sign your local test records.
+*Done when* `check-prereqs` exits 0. The last three lines set git up to sign your commits with your SSH key, which is also the key that will sign your local test records. Use your own key's path if it differs. If you need a new key, `ssh-keygen -t ecdsa -b 384` makes one at that path, of the type we suggest ([SECURITY.md](SECURITY.md#signature-algorithms) says why).
 
 ### B. Vendor the kit (3 minutes)
 
-On `main`, with a clean working tree, put the release signer's line from [README.md](README.md#releases-and-the-release-signer) into `ci/KIT-SIGNERS` (create the `ci` directory if it doesn't exist), then:
+On `main`, with a clean working tree, put the release signer's lines from [README.md](README.md#releases-and-the-release-signer) (two, while the signer's key is changing) into `ci/KIT-SIGNERS` (create the `ci` directory if it doesn't exist), then:
 
 ```sh
-bash ../quokka-ci-kit/kit/bin/kit-update v1.2.1
+bash ../quokka-ci-kit/kit/bin/kit-update v1.2.2
 git switch -c adopt-kit
 ```
 
-*Done when* `kit-update` has printed the fingerprint `SHA256:Vwu8G5Eeo+oc6eRSJtjpGFVVMmUfMNrYpVMR0CfDjX8` for that line and `ls ci/kit/bin/kit-init` lists the file. If the fingerprint differs, stop.
+*Done when* `kit-update` has printed the fingerprints `SHA256:Vwu8G5Eeo+oc6eRSJtjpGFVVMmUfMNrYpVMR0CfDjX8` and `SHA256:mqF7eHwGlL8Q6rrq0hbYHy3OffRuN11nwEeJN7264Dg`, one for each line, and `ls ci/kit/bin/kit-init` lists the file. If either differs, stop.
 
 ### C. Write the files (1 minute)
 
@@ -67,7 +67,7 @@ git push -u origin add-signer
 
 ## The template route
 
-**You need:** Docker running, git 2.34 or later, an SSH key (`~/.ssh/id_ed25519.pub` below; use your own key's path if it differs), and admin rights on the new repository. The [GitHub CLI](https://cli.github.com/) (`gh`) saves two trips to the web page but is optional. Go, Node and Postgres come in the job image, not from your machine.
+**You need:** Docker running, git 2.34 or later, an SSH key (`~/.ssh/id_ecdsa.pub` below; use your own key's path if it differs, or make one with `ssh-keygen -t ecdsa -b 384`, the type [SECURITY.md](SECURITY.md#signature-algorithms) suggests), and admin rights on the new repository. The [GitHub CLI](https://cli.github.com/) (`gh`) saves two trips to the web page but is optional. Go, Node and Postgres come in the job image, not from your machine.
 
 ## 1. Make your repository from the template (2 minutes)
 
@@ -85,14 +85,14 @@ The template copies the files on `main` and nothing else: no records, no tags. G
 
 ## 2. Check that the vendored kit is the real release (2 minutes)
 
-`ci/kit/` came with the template. Confirm that it is release `v1.2.1`, signed by the key published in [README.md](README.md#releases-and-the-release-signer):
+`ci/kit/` came with the template. Confirm that it is release `v1.2.2`, signed by a key published in [README.md](README.md#releases-and-the-release-signer):
 
 ```sh
 cut -d' ' -f3- ci/KIT-SIGNERS | ssh-keygen -lf -
-diff <(bash ci/kit/bin/kit-update --verify-only v1.2.1 | head -n 4) <(head -n 4 ci/KIT-VERSION)
+diff <(bash ci/kit/bin/kit-update --verify-only v1.2.2 | head -n 4) <(head -n 4 ci/KIT-VERSION)
 ```
 
-*Done when* the fingerprint reads `SHA256:Vwu8G5Eeo+oc6eRSJtjpGFVVMmUfMNrYpVMR0CfDjX8` and `diff` prints nothing. If either differs, stop. Leave `ci/KIT-SIGNERS` exactly as it is: it says who may sign a kit release, not who may vouch for your tests.
+*Done when* the two fingerprints read `SHA256:Vwu8G5Eeo+oc6eRSJtjpGFVVMmUfMNrYpVMR0CfDjX8` and `SHA256:mqF7eHwGlL8Q6rrq0hbYHy3OffRuN11nwEeJN7264Dg`, and `diff` prints nothing. If a fingerprint differs, or `diff` prints anything, stop. Leave `ci/KIT-SIGNERS` exactly as it is: it says who may sign a kit release, not who may vouch for your tests.
 
 ## 3. Sign your commits, and name yourself as the signer (3 minutes)
 
@@ -100,15 +100,15 @@ The key that signs your commits is also the key that signs your local test recor
 
 ```sh
 git config gpg.format ssh
-git config user.signingkey ~/.ssh/id_ed25519.pub
+git config user.signingkey ~/.ssh/id_ecdsa.pub
 git config commit.gpgsign true
-gh ssh-key add ~/.ssh/id_ed25519.pub --type signing --title "commit signing"
-printf '%s namespaces="git" %s\n' "$(git config user.email)" "$(cut -d' ' -f1,2 ~/.ssh/id_ed25519.pub)" > ci/allowed-signers
+gh ssh-key add ~/.ssh/id_ecdsa.pub --type signing --title "commit signing"
+printf '%s namespaces="git" %s\n' "$(git config user.email)" "$(cut -d' ' -f1,2 ~/.ssh/id_ecdsa.pub)" > ci/allowed-signers
 ```
 
 The `gh` line tells GitHub that the key is for signing commits (or add it yourself under **Settings, SSH and GPG keys, New SSH key, Signing key**). The last line replaces the example author's line in `ci/allowed-signers` with yours. CI only reads that file from `main`, so it will trust you once this branch merges. Your line goes into this first pull request because the template's `main` already trusts someone, the example's author, and leaving that line in place until a later pull request would keep their key trusted on your `main` in the meantime. With `kit-init` the file starts empty, so there your line comes in a pull request of its own (Faster: kit-init, step E).
 
-*Done when* `cut -d' ' -f3- ci/allowed-signers | ssh-keygen -lf -` prints the same fingerprint as `ssh-keygen -lf ~/.ssh/id_ed25519.pub`, and the file holds that one line.
+*Done when* `cut -d' ' -f3- ci/allowed-signers | ssh-keygen -lf -` prints the same fingerprint as `ssh-keygen -lf ~/.ssh/id_ecdsa.pub`, and the file holds that one line.
 
 ## 4. Rename the project (3 minutes)
 
